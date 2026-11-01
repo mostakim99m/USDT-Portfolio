@@ -502,7 +502,7 @@ canvas#balChart{position:absolute;inset:0;width:100%;height:100%}
       <button class="modal-close" onclick="closeSettingsBtn()">✕</button>
     </div>
     <p class="modal-sub">Wallet address এবং অন্যান্য অফ-চেইন / এক্সচেঞ্জ ব্যালেন্স আপডেট করুন।</p>
-    
+
     <div class="modal-label">Wallet Addresses</div>
     <div class="addr-list" id="settingsList"></div>
     <button class="add-row-btn" onclick="settingsAddRow()">
@@ -721,7 +721,7 @@ async function fetchGistBalances(gistId){
     const token = loadGhToken();
     const headers = { 'Accept':'application/vnd.github+json' };
     if(token) headers['Authorization'] = `token ${token}`;
-    const res = await fetch(`https://api.github.com/gists/${gistId}`, { headers });
+    const res = await fetch(`https://api.github.com/gists/${gistId}`, { headers, cache:'no-store' });
     if(!res.ok) throw new Error('HTTP '+res.status);
     const json = await res.json();
     const data = {};
@@ -731,7 +731,8 @@ async function fetchGistBalances(gistId){
       const key = match[1];
       try{ data[key] = JSON.parse(file.content); }catch(_){}
     });
-    return Object.keys(data).length ? data : null;
+    // NOTE: empty object is a valid result (all entries deleted) — don't return null
+    return data;
   }catch(e){
     console.warn('[USDT Portfolio] Gist fetch failed:', e.message);
     return null;
@@ -741,9 +742,10 @@ async function fetchGistBalances(gistId){
 // ── GIST PUSH (push manual balances → Gist) ──────────────────────
 // Each manual entry becomes: usdt-manual-SLUG.json → { balance, updatedAt, source }
 // Slug = lowercase name, spaces→dashes, strip non-alphanum except dash
+// deleteSlugs = slugs whose usdt-manual-SLUG.json file should be removed from the Gist
 function toSlug(name){ return name.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\-]/g,''); }
 
-async function pushManualToGist(userManualEntries){
+async function pushManualToGist(userManualEntries, deleteSlugs = []){
   const gistId = loadGistId();
   const token  = loadGhToken();
   if(!gistId || !token) return false;  // no creds → skip silently
@@ -764,6 +766,14 @@ async function pushManualToGist(userManualEntries){
         label:     entry.name,
       }, null, 2)
     };
+  });
+
+  // Deleted entries → null tells GitHub to remove the file from the Gist
+  deleteSlugs.forEach(slug => {
+    if(!slug) return;
+    const filename = `usdt-manual-${slug}.json`;
+    if(files[filename]) return; // still exists (e.g. renamed back) → keep update
+    files[filename] = null;
   });
 
   if(!Object.keys(files).length) return true;
@@ -1398,6 +1408,13 @@ async function saveSettings(){
     if(name)userManual.push({name,amount});
   });
 
+  // Find app-pushed Gist entries the user deleted (or renamed) → must be removed from Gist too
+  const newSlugs=new Set(userManual.map(m=>toSlug(m.name)));
+  const removedSlugs=manualBalances
+    .filter(m=>m._gist&&m.source==='portfolio-app')
+    .map(m=>toSlug(m.name))
+    .filter(s=>s&&!newSlugs.has(s));
+
   // Preserve gist-userscript entries; rebuild with user manual entries
   const gistScriptEntries=manualBalances.filter(m=>m._gist&&m.source!=='portfolio-app');
   const newManual=[...userManual,...gistScriptEntries];
@@ -1418,10 +1435,10 @@ async function saveSettings(){
 
   closeSettingsBtn();
 
-  // Push user manual entries to Gist
-  if(gistId&&ghToken&&userManual.length){
+  // Push user manual entries to Gist (and delete removed ones)
+  if(gistId&&ghToken&&(userManual.length||removedSlugs.length)){
     showToast('💾 Saving & syncing to Gist…',3000);
-    const ok=await pushManualToGist(userManual);
+    const ok=await pushManualToGist(userManual,removedSlugs);
     if(ok){
       // Pull back from Gist — mergeGistIntoManual will dedup and replace
       // local entries with gist-tagged ones (no duplicates)
