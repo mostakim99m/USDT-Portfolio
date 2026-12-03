@@ -1,44 +1,43 @@
-# USDT Portfolio Tracker
+# USDT Portfolio
 
-> **Made by Mostakim Alam**
+A dashboard that tracks USDT across Ethereum, BNB Chain, Polygon and Tron (TRC20), plus manual / off-chain balances, in one place.
 
-A web-based dashboard that tracks USDT balances across **Ethereum, BNB Chain, Polygon and Tron (TRC20)**, along with manual / off-chain balances, all in one place and refreshed in real time.
+**Live:** https://mostakim99m.github.io/USDT-Portfolio/
+
+## Features
+
+- **Multi-chain:** Ethereum, BNB Chain, Polygon and Tron. `0x…` and `T…` addresses are detected automatically.
+- **Fast:** EVM balances come through **Multicall3**, one request per chain however many wallets you track, with several public RPCs as fallbacks.
+- **Profiles:** separate portfolios (personal, family, office), each with its own wallets, history and settings.
+- **Balance chart:** 1D / 7D / 30D; click or drag to see the balance at any time.
+- **Wallet menu:** right-click or long-press to copy, open in Etherscan / BscScan / PolygonScan / Tronscan, rename or remove.
+- **Manual balances** for exchanges or offline wallets, edited inline.
+- **Gist sync** of manual balances, **backup & restore** to a `.json` file, **network filter** and **auto-refresh** (30 s / 1 m / 5 m).
+- **Installable** as a desktop app from Chrome or Edge; fonts are built in.
+
+## How to use
+
+1. Open the live link (or `index.html` directly).
+2. Paste your wallet addresses (`0x…` or `T…`) and open the portfolio.
+3. **⚙️ Settings & Accounts:** manual balances, networks, refresh interval, Gist sync.
+4. **Profile button** (top right): create or switch profiles, back up or restore.
+
+To install as a desktop app, open the live link in Chrome or Edge and click the **Install** icon in the address bar.
+
+## Privacy
+
+- Everything is stored **only in your browser** (localStorage). No server, no account.
+- Only **public wallet addresses** are sent to public blockchain RPCs and TronGrid.
+- The GitHub token for Gist sync stays in your browser and is left out of backups unless you choose otherwise. Give the token only the **gist** permission and an expiry date.
+
+## Related
+
+Android app with a home-screen widget: `usdt-portfolio-apk` (private). It shows this same page: every app build takes the latest `index.html` from this repo.
+
+## বাংলায় সংক্ষেপে
+
+Ethereum, BNB Chain, Polygon আর Tron-এ থাকা USDT এক জায়গায় দেখার ওয়েব অ্যাপ। wallet address দিলেই ব্যালান্স আর চার্ট দেখায়; সব তথ্য শুধু আপনার ব্রাউজারে থাকে। এখানে পাতা বদলালে Android অ্যাপেও পরের বিল্ডে একই বদল চলে যায়।
 
 ---
 
-### 🔑 Key Features
-* **Multi-Chain Support:** Tracks USDT on Ethereum (ETH), BNB Chain (BSC), Polygon (POL) and **Tron (TRC20)**. EVM (`0x…`) and Tron (`T…`) addresses are detected automatically.
-* **Fast & Reliable (Multicall):** EVM balances are fetched with **Multicall3**, so there is one request per chain no matter how many wallets you track. Several public RPCs are used as automatic fallbacks.
-* **Multiple Profiles:** Keep separate portfolios (e.g. personal, family, office). Each has its own wallets, history and settings. Copy a profile's link to bookmark it.
-* **Balance Chart:** 1D / 7D / 30D history. **Click or drag** on the chart to see the balance at any point in time. Your chosen range is remembered.
-* **Wallet Menu:** **Right-click** (or long-press) a wallet to copy its address, open it in Etherscan / BscScan / PolygonScan / Tronscan, give it a **name**, or remove it.
-* **Manual & Off-Chain Tracking:** Add balances for exchanges or offline wallets. Click a value to edit it inline.
-* **Gist Sync:** Sync manual balances with a GitHub Gist, including balances pushed by your own userscripts.
-* **Backup & Restore:** Export one or all profiles to a `.json` file and restore them on another device or browser.
-* **Network Filter & Auto-Refresh:** Show only the chains you want. Refresh every 30s, 1m or 5m, or turn it off.
-* **Easy Address Entry:** Paste many addresses at once. Duplicates are highlighted.
-* **Works Offline-Ready:** Fonts are built in. When hosted, it can be **installed as a desktop app** from Chrome or Edge.
-
----
-
-### 🚀 Usage
-1. Open `index.html` in your browser (double-click), or open the hosted link.
-2. Add your wallet addresses (`0x…` or `T…`) and click **Portfolio দেখুন →**.
-3. Open **⚙️ Settings & Accounts** to add manual balances, choose networks, set the refresh interval or set up Gist sync.
-4. Use the **profile button** (top right) to create or switch profiles and to back up or restore your data.
-
-#### 💻 Install as a desktop app (optional)
-1. Put `index.html`, `manifest.webmanifest`, `sw.js`, `icon-192.png` and `icon-512.png` in a GitHub repo and enable **Settings → Pages**.
-2. Open the Pages link in Chrome or Edge and click the **Install** icon in the address bar.
-
----
-
-### 🔒 Privacy
-* Everything is stored **only in your browser** (localStorage). There is no server and no account.
-* Only **public wallet addresses** are sent to public blockchain RPCs and TronGrid to read balances.
-* The GitHub token (for Gist sync) stays in your browser and is **not** included in backups unless you choose to include it.
-
----
-
-### 🛠️ Tech
-Plain HTML / CSS / JavaScript · JSON-RPC `eth_call` + Multicall3 · TronGrid API · GitHub Gist API · Canvas chart · PWA (manifest + service worker)
+Made by **Mostakim Alam**
