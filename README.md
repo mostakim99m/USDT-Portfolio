@@ -23,10 +23,6 @@ Track USDT across Ethereum, BNB Chain, Polygon and Tron in one dashboard.
 - Data is stored only in your browser; only public addresses are sent to public blockchain RPCs.
 - Give the Gist token only the *gist* permission.
 
-## Updating
-
-Upload a new `.html` file (any name) or a `.zip` of the site to the repo root (**Add file › Upload files**). It is put in place as `index.html` and GitHub Pages updates automatically.
-
 ---
 
 Developed by **Mostakim Alam**
